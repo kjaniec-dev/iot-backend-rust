@@ -1,0 +1,24 @@
+# Rust build artifacts
+target/
+Cargo.lock
+
+# Data directories
+logs/
+iot/
+events/
+
+# Git
+.git/
+.gitignore
+
+# Environment
+.env
+
+# Documentation
+README.md
+*.md
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
