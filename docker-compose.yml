@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.14
+    container_name: mosquitto-mqtt
+    restart: always
+    read_only: true
+    volumes:
+      - ./conf:/mosquitto/config:ro
+    ports:
+      - "10001:10001"
+    networks:
+      - iot_network
+
+  iot_backend:
+    container_name: iot_backend_rust
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    read_only: false  # Need write access for logs and data
+    volumes:
+      - iot_logs:/app/logs
+      - iot_data:/app/iot
+      - iot_events:/app/events
+    ports:
+      - "8001:8000"
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=10001
+      - SERVER_PORT=8000
+      - RUST_LOG=info,iot_backend_rust=debug
+    depends_on:
+      - mosquitto
+    networks:
+      - iot_network
+
+networks:
+  iot_network:
+    driver: bridge
+
+volumes:
+  iot_logs:
+  iot_data:
+  iot_events:
